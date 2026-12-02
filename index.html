@@ -790,7 +790,6 @@
 
 <script type="module">
   import * as pkijs from "https://esm.sh/pkijs@3.3.3?bundle";
-  import { createReport, downloadPdf } from "./web-assets/report.bundle.js?v=20261202-report-design";
 
   const fileInput = document.querySelector("#pdf-file");
   const dropZone = document.querySelector("#drop-zone");
@@ -1310,6 +1309,7 @@
     if (!data) return;
     downloadButton.disabled = true;
     try {
+      const { createReport, downloadPdf } = await import("./web-assets/report.bundle.js?v=20261202-report-design");
       const pdf = await createReport(data);
       if (data !== reportData) return;
       downloadPdf(pdf, "dogrulama-raporu.pdf");
