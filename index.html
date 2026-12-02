@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Kolay E-Imza | Belge dogrulama</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #172b4d;
+      background: #f3f6fa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 16px; }
+    main { max-width: 900px; margin: auto; }
+    header, section {
+      background: white;
+      border: 1px solid #d8e0ea;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 28px #152b4b12;
+    }
+    h1 { margin: 0 0 6px; color: #145da0; font-size: 1.65rem; }
+    h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    p { margin: 8px 0; }
+    .muted { color: #52657d; }
+    .notice { border-left: 4px solid #d99a00; background: #fff8e6; }
+    .good { border-left: 4px solid #20844a; background: #edf9f1; }
+    .bad { border-left: 4px solid #bd3030; background: #fff0f0; }
+    .status { padding: 12px 14px; border-radius: 8px; margin: 12px 0; }
+    .grid { display: grid; grid-template-columns: minmax(160px, 240px) 1fr; gap: 7px 14px; }
+    .grid dt { color: #52657d; }
+    .grid dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+    .check-list { list-style: none; margin: 0; padding: 0; }
+    .check-list li { padding: 9px 0; border-bottom: 1px solid #e8edf3; }
+    .check-list li:last-child { border-bottom: 0; }
+    .check { font-weight: 700; }
+    .check.pass { color: #14783e; }
+    .check.fail { color: #b42318; }
+    .check.unknown { color: #8a5a00; }
+    input[type=file] { display: block; max-width: 100%; margin: 12px 0; }
+    button {
+      background: #1769aa;
+      color: white;
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 16px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .55; cursor: wait; }
+    footer { color: #52657d; font-size: .9rem; padding: 10px 2px; }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; gap: 2px; }
+      .grid dd { margin-bottom: 8px; }
+      header, section { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Kolay E-Imza belge dogrulama</h1>
+    <p class="muted">PDF ve sertifika kontrolleri bu tarayicida yapilir. Belge dosyasi sunucuya yuklenmez.</p>
+    <div id="qr-status" class="status notice">Karekod referansi okunuyor...</div>
+  </header>
+
+  <section>
+    <h2>Imzali PDF'i kontrol et</h2>
+    <p>QR kodun bulundugu imzali PDF'i secin. Dosya, cihazinizdan cikmadan imza kapsaminda incelenir.</p>
+    <input id="pdf-file" type="file" accept="application/pdf,.pdf">
+    <button id="verify-button" type="button" disabled>PDF'i bu cihazda dogrula</button>
+    <p id="progress" class="muted" aria-live="polite"></p>
+  </section>
+
+  <section id="result-section" hidden>
+    <h2>Dogrulama sonucu</h2>
+    <div id="overall-status" class="status notice"></div>
+    <dl id="certificate-info" class="grid"></dl>
+    <h3>Kontroller</h3>
+    <ul id="checks" class="check-list"></ul>
+  </section>
+
+  <section class="notice">
+    <h2>Kontrol sinirlari</h2>
+    <p>Gecerli imza, PDF'in imzali baytlarini ve sertifika anahtarini dogrular. Zincir kontrolu, bu sayfada sunulan Kamu SM sertifika deposundaki guvenilir koklerle yapilir.</p>
+    <p>CRL/OCSP'nin guncel iptal kontrolu, ETSI/BTK nitelikli sertifika OID'leri, ESS-SigningCertificate ve DocMDP degisiklik izinleri bu sayfada henuz dogrulanmiyor. Guvenilir zaman damgasi yoksa imza zamani sertifika sahibinin beyanidir.</p>
+    <p>Bu teknik kontrol hukuki gorus, her islem turu icin gecerlilik karari veya nitelikli imza garantisi degildir. 5070 sayili Kanun'un 5. maddesinin uygulama istisnalari bulunur.</p>
+  </section>
+  <footer>
+    Sertifika zinciri deposu Kamu SM'nin yayinladigi SVT deposundan alinmistir. Kok sertifika listesi guncellenebilir; bu sayfa guncel iptal durumu icin CRL/OCSP sorgusu yapmaz.
+  </footer>
+</main>
+
+<script type="module">
+  import * as pkijs from "https://esm.sh/pkijs@3.3.3?bundle";
+
+  const qrStatus = document.querySelector("#qr-status");
+  const fileInput = document.querySelector("#pdf-file");
+  const verifyButton = document.querySelector("#verify-button");
+  const progress = document.querySelector("#progress");
+  const resultSection = document.querySelector("#result-section");
+  const overallStatus = document.querySelector("#overall-status");
+  const certificateInfo = document.querySelector("#certificate-info");
+  const checksList = document.querySelector("#checks");
+  let expectedFingerprint = readQrFingerprint(location.hash.slice(1));
+
+  function readQrFingerprint(value) {
+    const match = /^KE1:([a-fA-F0-9]{64})$/.exec(value);
+    if (!match) {
+      qrStatus.textContent = "Karekod sertifika referansi eksik veya gecersiz.";
+      qrStatus.className = "status bad";
+      return null;
+    }
+    const fingerprint = match[1].toUpperCase();
+    qrStatus.textContent = `Karekod sertifika parmak izi: ${fingerprint}`;
+    qrStatus.className = "status notice";
+    return fingerprint;
+  }
+
+  function addCheck(label, state, detail = "") {
+    const li = document.createElement("li");
+    const stateLabel = state === true ? "GECTI" : state === false ? "BASARISIZ" : "KONTROL EDILMEDI";
+    const span = document.createElement("span");
+    span.className = `check ${state === true ? "pass" : state === false ? "fail" : "unknown"}`;
+    span.textContent = stateLabel;
+    li.append(span, document.createTextNode(` — ${label}${detail ? `: ${detail}` : ""}`));
+    checksList.append(li);
+  }
+
+  function addInfo(label, value) {
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = label;
+    dd.textContent = value || "Bilinmiyor";
+    certificateInfo.append(dt, dd);
+  }
+
+  function formatDate(value) {
+    if (!value) return "Bilinmiyor";
+    const date = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("tr-TR", { timeZone: "UTC" }) + " UTC";
+  }
+
+  function formatName(name) {
+    return (name?.typesAndValues || [])
+      .map((item) => `${item.type}=${item.value?.valueBlock?.value ?? ""}`)
+      .join(", ");
+  }
+
+  function certificateBytes(certificate) {
+    return new Uint8Array(certificate.toSchema().toBER(false));
+  }
+
+  async function fingerprint(certificate) {
+    const digest = await crypto.subtle.digest("SHA-256", certificateBytes(certificate));
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  }
+
+  function signingTime(signerInfo) {
+    const attrs = signerInfo.signedAttrs?.attributes || signerInfo.signedAttrs || [];
+    const attr = attrs.find((item) => item.type === "1.2.840.113549.1.9.5");
+    const value = attr?.values?.[0];
+    if (!value) return null;
+    if (typeof value.toDate === "function") return value.toDate();
+    if (value.value instanceof Date) return value.value;
+    if (typeof value.value === "string") {
+      const parsed = new Date(value.value);
+      if (!Number.isNaN(parsed.getTime())) return parsed;
+    }
+    return null;
+  }
+
+  function readPemCertificates(pem) {
+    const blocks = pem.match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g) || [];
+    return blocks.map((block) => {
+      const base64 = block.replace(/-----BEGIN CERTIFICATE-----|-----END CERTIFICATE-----|\s/g, "");
+      const binary = atob(base64);
+      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      return pkijs.Certificate.fromBER(bytes.buffer);
+    });
+  }
+
+  function addCertificatesFromCms(signedData) {
+    return (signedData.certificates || []).filter((item) => item instanceof pkijs.Certificate);
+  }
+
+  function validateByteRange(match, pdf, pdfText) {
+    const [start, length, contentsStart, contentsLength] = match.slice(1).map(Number);
+    const gapStart = start + length;
+    const end = contentsStart + contentsLength;
+    if (
+      start !== 0 ||
+      !Number.isSafeInteger(length) ||
+      !Number.isSafeInteger(contentsStart) ||
+      !Number.isSafeInteger(contentsLength) ||
+      length <= 0 ||
+      contentsLength <= 0 ||
+      gapStart >= contentsStart ||
+      end > pdf.byteLength ||
+      pdf[gapStart] !== 0x3c ||
+      pdf[contentsStart - 1] !== 0x3e
+    ) {
+      throw new Error("PDF imza ByteRange/Contents alani yapisal olarak tutarsiz.");
+    }
+    const signedBytes = new Uint8Array(length + contentsLength);
+    signedBytes.set(pdf.subarray(start, gapStart));
+    signedBytes.set(pdf.subarray(contentsStart, end), length);
+    const hex = pdfText.slice(gapStart + 1, contentsStart - 1).replace(/\s/g, "");
+    if (!/^(?:[0-9a-fA-F]{2})+$/.test(hex)) {
+      throw new Error("PDF imza Contents alani gecerli hex degil.");
+    }
+    const cmsBytes = Uint8Array.from(hex.match(/../g), (pair) => Number.parseInt(pair, 16));
+    return { signedBytes, cmsBytes, coversWholeFile: end === pdf.byteLength, byteRange: [start, length, contentsStart, contentsLength] };
+  }
+
+  async function validatePdf(pdf) {
+    if (new TextDecoder("latin1").decode(pdf.subarray(0, 5)) !== "%PDF-") {
+      throw new Error("Secilen dosya PDF degil.");
+    }
+    const pdfText = new TextDecoder("latin1").decode(pdf);
+    const matches = [...pdfText.matchAll(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g)];
+    if (!matches.length) throw new Error("PDF icinde imza ByteRange'i bulunamadi.");
+
+    progress.textContent = "Kamu SM kok deposu ve PDF imzalari inceleniyor...";
+    const trustResponse = await fetch("./trust-bundle.pem", { cache: "no-cache" });
+    if (!trustResponse.ok) throw new Error("Guvenilir sertifika deposu yuklenemedi.");
+    const trustCerts = readPemCertificates(await trustResponse.text());
+    const outcomes = [];
+
+    for (const [index, match] of matches.entries()) {
+      const extracted = validateByteRange(match, pdf, pdfText);
+      const contentInfo = pkijs.ContentInfo.fromBER(extracted.cmsBytes.buffer);
+      if (contentInfo.contentType !== "1.2.840.113549.1.7.2") {
+        throw new Error(`Imza #${index + 1}: desteklenmeyen CMS ContentInfo.`);
+      }
+      const signedData = new pkijs.SignedData({ schema: contentInfo.content });
+      if (!signedData.signerInfos.length) throw new Error(`Imza #${index + 1}: CMS signer bilgisi yok.`);
+      const verified = await signedData.verify({
+        signer: 0,
+        data: extracted.signedBytes.buffer,
+        extendedMode: true,
+      });
+      const signer = verified.signerCertificate;
+      if (!signer) throw new Error(`Imza #${index + 1}: imzaci sertifikasi bulunamadi.`);
+
+      const signerFingerprint = await fingerprint(signer);
+      const signerInfo = signedData.signerInfos[0];
+      const time = signingTime(signerInfo);
+      const includedCertificates = addCertificatesFromCms(signedData);
+      const certificates = [
+        ...includedCertificates.filter((cert) => cert !== signer),
+        signer,
+      ];
+      let chain = { result: false, resultMessage: "Sertifika zinciri kurulamadi." };
+      try {
+        const engine = new pkijs.CertificateChainValidationEngine({
+          trustedCerts: trustCerts,
+          certs: certificates,
+          checkDate: time || new Date(),
+        });
+        chain = await engine.verify();
+      } catch (error) {
+        chain = { result: false, resultMessage: error.message || String(error) };
+      }
+      outcomes.push({
+        index: index + 1,
+        verified: verified.signatureVerified === true,
+        fingerprint: signerFingerprint,
+        signer,
+        chainTrusted: chain.result === true,
+        chainMessage: chain.resultMessage || "",
+        signingTime: time,
+        coversWholeFile: extracted.coversWholeFile,
+        digestName: signedData.digestAlgorithms?.[0]?.algorithmId || "Bilinmiyor",
+      });
+    }
+    return outcomes;
+  }
+
+  function showResults(outcomes) {
+    resultSection.hidden = false;
+    certificateInfo.replaceChildren();
+    checksList.replaceChildren();
+    const matching = outcomes.find((item) => item.fingerprint === expectedFingerprint) || outcomes[0];
+    const hasQrMatch = matching.fingerprint === expectedFingerprint;
+    const allValid = outcomes.every((item) => item.verified);
+    const allTrusted = outcomes.every((item) => item.chainTrusted);
+    const date = matching.signingTime;
+
+    addInfo("Imzalayan", formatName(matching.signer.subject));
+    addInfo("Sertifika vereni", formatName(matching.signer.issuer));
+    addInfo("Seri numarasi", matching.signer.serialNumber?.valueBlock?.toString?.() || "PDF sertifikasindan alinmadi");
+    addInfo("Sertifika SHA-256", matching.fingerprint);
+    addInfo("Sertifika baslangici", formatDate(matching.signer.notBefore?.value));
+    addInfo("Sertifika bitisi", formatDate(matching.signer.notAfter?.value));
+    addInfo("Imza zamani (CMS beyan)", formatDate(date));
+
+    addCheck("QR sertifika parmak izi imzaci sertifikasi ile eslesiyor", hasQrMatch);
+    addCheck("PDF ByteRange ve imza kapsami ayristirildi", true);
+    addCheck("CMS matematiksel imzasi ve icerik ozeti", allValid);
+    addCheck("Sertifika yolu Kamu SM guven deposundaki koklerden birine ulasiyor", allTrusted,
+      allTrusted ? "" : matching.chainMessage);
+    addCheck("Son imzadan sonra PDF revizyonu yok", outcomes.every((item) => item.coversWholeFile));
+    addCheck("Sertifika iptal durumu (CRL/OCSP)", null, "Bu sayfada guncel iptal sorgusu yapilmiyor");
+    addCheck("ETSI/BTK nitelikli sertifika OID ve ESS-SigningCertificate", null, "Kontrol edilmiyor");
+    addCheck("DocMDP belge degisiklik politikasi", null, "Kontrol edilmiyor");
+    addCheck("Guvenilir zaman damgasi", null, "CMS timestamp dogrulamasi bu surumde yapilmiyor");
+
+    const overallPassed = hasQrMatch && allValid && allTrusted;
+    overallStatus.className = `status ${overallPassed ? "good" : "bad"}`;
+    overallStatus.textContent = overallPassed
+      ? "PDF imzasi matematiksel olarak gecerli; QR sertifikasi eslesti ve sertifika zinciri Kamu SM deposuna baglandi."
+      : "Imza/sertifika dogrulamasi tam basarili degil. Ayrintilar icin kontrol listesini inceleyin; guvenilir sertifika oldugu sonucu cikarilamaz.";
+  }
+
+  fileInput.addEventListener("change", () => {
+    verifyButton.disabled = !fileInput.files?.length || !expectedFingerprint;
+  });
+
+  window.addEventListener("hashchange", () => {
+    expectedFingerprint = readQrFingerprint(location.hash.slice(1));
+    verifyButton.disabled = !fileInput.files?.length || !expectedFingerprint;
+  });
+
+  verifyButton.addEventListener("click", async () => {
+    verifyButton.disabled = true;
+    resultSection.hidden = true;
+    try {
+      const file = fileInput.files[0];
+      const outcomes = await validatePdf(new Uint8Array(await file.arrayBuffer()));
+      showResults(outcomes);
+      progress.textContent = `${outcomes.length} imza incelendi. PDF dosyasi sunucuya gonderilmedi.`;
+    } catch (error) {
+      resultSection.hidden = false;
+      overallStatus.className = "status bad";
+      overallStatus.textContent = `Dogrulama tamamlanamadi: ${error.message || String(error)}`;
+      progress.textContent = "Dosya bu tarayicida islenemedi.";
+    } finally {
+      verifyButton.disabled = !fileInput.files?.length || !expectedFingerprint;
+    }
+  });
+</script>
+</body>
+</html>
