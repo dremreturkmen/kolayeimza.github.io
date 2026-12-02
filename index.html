@@ -458,6 +458,9 @@
       }
 
       const candidates = issuerCertificates.filter((certificate) => current.issuer.isEqual(certificate.subject));
+      if (!matchingAnchors.length && !candidates.length) {
+        lastFailure = `Ara sertifika bulunamadı. Sertifika vereni: ${formatName(current.issuer) || "bilinmiyor"}`;
+      }
       for (const candidate of candidates) {
         const candidateId = await fingerprint(candidate);
         if (visited.has(candidateId)) continue;
