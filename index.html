@@ -295,6 +295,499 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
+    .site-header {
+      padding-top: 15px;
+      padding-bottom: 15px;
+      box-shadow: 0 4px 18px #173a5508;
+    }
+    .brand { max-width: 1120px; gap: 12px; }
+    .brand-mark {
+      border-radius: 12px;
+      background: linear-gradient(145deg, #176b9b, #153a56);
+      box-shadow: 0 7px 16px #153a5626;
+      font-weight: 800;
+    }
+    .brand-title { font-size: 1.02rem; font-weight: 750; }
+    .brand-subtitle {
+      margin-left: 2px;
+      padding-left: 13px;
+      border-left: 1px solid var(--border);
+      font-size: .9rem;
+    }
+    .header-assurance {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      padding: 8px 12px;
+      border: 1px solid #cce5d7;
+      border-radius: 999px;
+      color: #17613c;
+      background: #f2faf5;
+      font-size: .82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .assurance-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1b9a5a;
+      box-shadow: 0 0 0 3px #1b9a5a1a;
+    }
+    main { width: min(100% - 32px, 1120px); margin-top: 28px; }
+    .intro {
+      position: relative;
+      margin-bottom: 16px;
+      padding: clamp(20px, 4vw, 30px);
+      overflow: hidden;
+      border: 1px solid #d5e2e9;
+      border-radius: 17px;
+      background: linear-gradient(115deg, #fff 0%, #fff 62%, #f3f9fc 100%);
+      box-shadow: 0 12px 32px #173a550d;
+    }
+    .intro::after {
+      position: absolute;
+      right: -44px;
+      bottom: -82px;
+      width: 210px;
+      height: 210px;
+      border: 1px solid #176b9b12;
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px #176b9b08, 0 0 0 45px #176b9b05;
+      content: "";
+      pointer-events: none;
+    }
+    .intro-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--blue);
+      font-size: .73rem;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .intro-eyebrow::before {
+      width: 20px;
+      height: 2px;
+      border-radius: 2px;
+      background: #21a6a0;
+      content: "";
+    }
+    h1 { font-size: clamp(1.7rem, 4.5vw, 2.25rem); letter-spacing: -.035em; }
+    .intro p { max-width: 710px; margin-top: 10px; font-size: .98rem; line-height: 1.6; }
+    .intro-points {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .intro-point {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 31px;
+      padding: 5px 10px;
+      border: 1px solid #dce7ed;
+      border-radius: 999px;
+      color: #435d70;
+      background: #ffffffc9;
+      font-size: .79rem;
+      font-weight: 650;
+    }
+    .intro-point span { color: #168354; font-weight: 900; }
+    .card {
+      margin-bottom: 14px;
+      padding: clamp(18px, 3.8vw, 26px);
+      border-color: #d9e4ea;
+      border-radius: 15px;
+      box-shadow: 0 10px 28px #173a550d;
+    }
+    .reference {
+      border-color: #d3e2e9;
+      background: linear-gradient(120deg, #f8fcfd, #f1f8fb);
+    }
+    .reference-label {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+    .reference-value { margin-top: 5px; font-size: .94rem; }
+    .reference-icon {
+      width: 46px;
+      height: 46px;
+      flex-basis: 46px;
+      border: 1px solid #cde4e4;
+      color: #087c78;
+      background: #e8f7f5;
+    }
+    .section-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 7px;
+    }
+    .section-icon {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      place-items: center;
+      border: 1px solid #d7e8ef;
+      border-radius: 11px;
+      color: var(--blue);
+      background: #eef6fa;
+    }
+    .section-icon svg { width: 21px; height: 21px; }
+    .section-heading h2 { padding-top: 1px; font-size: 1.08rem; }
+    .section-subtitle { margin: 3px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+    .card-copy { margin: 8px 0 16px; line-height: 1.55; }
+    .upload-zone {
+      min-height: 205px;
+      gap: 9px;
+      border: 1.5px dashed #9cb8c8;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #fbfdfe, #f8fbfd);
+      transition: border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+    .upload-zone:hover, .upload-zone.dragging {
+      border-color: #176b9b;
+      background: #f1f8fb;
+      box-shadow: inset 0 0 0 1px #176b9b12;
+    }
+    .upload-zone.selected {
+      border-style: solid;
+      border-color: #74b39b;
+      background: linear-gradient(180deg, #f3fbf6, #f8fcfa);
+    }
+    .upload-icon {
+      width: 50px;
+      height: 50px;
+      border: 1px solid #d6e8ef;
+      border-radius: 14px;
+      color: #176b9b;
+      background: #edf6fa;
+    }
+    .upload-title { font-size: 1rem; font-weight: 700; }
+    .upload-hint { font-size: .84rem; }
+    .choose-file {
+      min-height: 42px;
+      margin-top: 7px;
+      padding: 8px 18px;
+      border-color: #c9dce6;
+      border-radius: 9px;
+      box-shadow: 0 3px 8px #153a5608;
+      font-size: .88rem;
+    }
+    .verification-code {
+      border-color: #c5d6e0;
+      background: #fbfdfe;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .verification-code:focus-visible {
+      border-color: #176b9b;
+      outline: 0;
+      box-shadow: 0 0 0 4px #176b9b20;
+    }
+    button {
+      min-height: 52px;
+      border-radius: 10px;
+      background: linear-gradient(125deg, #176b9b, #153a56);
+      box-shadow: 0 8px 18px #153a5626;
+      font-weight: 700;
+    }
+    button:hover:not(:disabled) {
+      background: linear-gradient(125deg, #207eae, #1a4968);
+      box-shadow: 0 10px 22px #153a5630;
+    }
+    button:disabled { box-shadow: none; }
+    #progress { margin-top: 12px; font-size: .87rem; }
+    .result-status {
+      align-items: center;
+      gap: 14px;
+      padding: 17px;
+      border-radius: 12px;
+      box-shadow: 0 5px 14px #173a5508;
+    }
+    .result-status.good { border-color: #b7dfc8; background: linear-gradient(110deg, #eff9f3, #f8fcf9); }
+    .result-status.bad { border-color: #efc7c3; background: linear-gradient(110deg, #fff3f1, #fffafa); }
+    .result-symbol {
+      width: 36px;
+      height: 36px;
+      flex-basis: 36px;
+      color: #17613c;
+      background: #fff;
+      box-shadow: 0 2px 8px #173a5512;
+    }
+    .result-status.bad .result-symbol { color: var(--red); }
+    .result-status > span:last-child { line-height: 1.45; }
+    .result-status small { color: #526b5e; font-size: .87rem; line-height: 1.5; }
+    .result-status.bad small { color: #795450; }
+    .checks { gap: 8px; margin-top: 16px; }
+    .check-row {
+      align-items: center;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 10px;
+      background: #fcfdfe;
+    }
+    .check-row.pass { border-color: #e0ebe5; }
+    .check-row.fail { border-color: #f0d7d4; background: #fffafa; }
+    .check-icon { width: 24px; height: 24px; flex-basis: 24px; }
+    .certificate {
+      grid-template-columns: minmax(0, 175px) minmax(0, 1fr);
+      gap: 0 18px;
+      margin-top: 21px;
+      padding-top: 8px;
+    }
+    .certificate dt, .certificate dd {
+      padding: 10px 0;
+      border-bottom: 1px solid #edf1f4;
+      font-size: .9rem;
+      line-height: 1.45;
+    }
+    .certificate dt { font-weight: 500; }
+    .certificate dd { font-weight: 650; }
+    .certificate dt:last-of-type, .certificate dd:last-of-type { border-bottom: 0; }
+    .footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 8px;
+      font-size: .82rem;
+    }
+    .footer-note::before { color: #168354; content: "✓"; font-weight: 800; }
+    .trust-overview {
+      display: grid;
+      grid-template-columns: minmax(185px, .34fr) minmax(0, 1fr);
+      margin-top: 16px;
+      overflow: hidden;
+      border: 1px solid #244c5d;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(120deg, #14283b 0%, #173c4a 50%, #08766f 100%);
+      box-shadow: 0 15px 34px #153a5626;
+    }
+    .trust-overview__identity {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-width: 0;
+      padding: 21px;
+      border-right: 1px solid #ffffff20;
+      background: linear-gradient(160deg, #ffffff0f, #ffffff03);
+    }
+    .trust-seal {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 1px solid #ffffff35;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(145deg, #2c8eaa, #166277);
+      box-shadow: 0 10px 24px #071a2b40;
+    }
+    .trust-seal svg { width: 28px; height: 28px; }
+    .trust-overview__kicker {
+      color: #b6d6dc;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .trust-overview__title {
+      margin-top: 6px;
+      color: #fff;
+      font-size: clamp(1.15rem, 2.8vw, 1.45rem);
+      font-weight: 750;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+    .trust-overview__description {
+      margin-top: 8px;
+      color: #d3e2e8;
+      font-size: .82rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .trust-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #ffffff38;
+      border-radius: 999px;
+      color: #ecfff5;
+      background: #ffffff12;
+      font-size: .75rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .trust-state.good { border-color: #9cddba66; background: #1b9b5b28; }
+    .trust-state.bad { border-color: #ffb1a866; background: #db514028; }
+    .trust-overview__content {
+      display: grid;
+      min-width: 0;
+      gap: 11px;
+      align-content: start;
+      padding: 15px;
+    }
+    .trust-signature {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid #ffffff26;
+      border-radius: 12px;
+      background: #ffffff0c;
+    }
+    .trust-signature__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border-bottom: 1px solid #ffffff20;
+      background: #ffffff08;
+    }
+    .trust-signature__name {
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 750;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .trust-signature__issuer {
+      margin-top: 3px;
+      color: #c8dce2;
+      font-size: .76rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .trust-state--light {
+      flex: 0 0 auto;
+      border-color: #ffffff9c;
+      color: #17613c;
+      background: #f1fff6;
+      white-space: nowrap;
+    }
+    .trust-state--light.good {
+      border-color: #b7dfc8;
+      color: #17613c;
+      background: #f1fff6;
+    }
+    .trust-state--light.bad {
+      border-color: #ffc9c3;
+      color: #9b3028;
+      background: #fff4f2;
+    }
+    .trust-facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+    }
+    .trust-fact {
+      min-width: 0;
+      min-height: 63px;
+      padding: 10px 11px;
+      border: 1px solid #ffffff1b;
+      border-radius: 9px;
+      background: #ffffff0d;
+    }
+    .trust-fact__label {
+      color: #b8d2d9;
+      font-size: .65rem;
+      font-weight: 750;
+      letter-spacing: .055em;
+      text-transform: uppercase;
+    }
+    .trust-fact__value {
+      margin-top: 5px;
+      color: #fff;
+      font-size: .79rem;
+      font-weight: 650;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .trust-fact__value.hash {
+      color: #d9fbef;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .72rem;
+    }
+    .trust-path {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 0 11px 12px;
+    }
+    .trust-path__step {
+      max-width: 100%;
+      padding: 5px 8px;
+      border: 1px solid #ffffff26;
+      border-radius: 7px;
+      color: #e8f4f5;
+      background: #ffffff0c;
+      font-size: .69rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .trust-path__arrow { color: #9fd9d0; font-size: .8rem; }
+    .result-section-heading { margin-bottom: 14px; }
+    @media (max-width: 600px) {
+      .trust-overview { grid-template-columns: minmax(0, 1fr); }
+      .trust-overview__identity {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        align-items: center;
+        gap: 10px 13px;
+        padding: 15px;
+        border-right: 0;
+        border-bottom: 1px solid #ffffff20;
+      }
+      .trust-seal { width: 46px; height: 46px; border-radius: 13px; }
+      .trust-overview__identity-copy { min-width: 0; }
+      .trust-overview__identity > .trust-state { grid-column: 1 / -1; }
+      .trust-overview__identity > .trust-fact { grid-column: 1 / -1; }
+      .trust-overview__content { gap: 9px; padding: 10px; }
+      .trust-signature__head { flex-direction: column; padding: 12px; }
+      .trust-state--light { white-space: normal; }
+      .trust-facts { gap: 7px; padding: 8px; }
+      .trust-fact { min-height: 59px; padding: 9px; }
+      .trust-fact__label { font-size: .61rem; }
+      .trust-fact__value { font-size: .74rem; }
+      .trust-path { padding: 0 8px 10px; }
+    }
+    @media (max-width: 600px) {
+      main { width: calc(100% - 24px); margin-top: 18px; }
+      .site-header { padding-top: 12px; padding-bottom: 12px; }
+      .brand { gap: 9px; }
+      .brand-subtitle { display: none; }
+      .header-assurance { gap: 6px; padding: 7px 9px; font-size: .72rem; }
+      .intro { margin-bottom: 12px; border-radius: 14px; }
+      .intro p { font-size: .91rem; }
+      .intro-points { gap: 6px; margin-top: 14px; }
+      .intro-point { min-height: 29px; padding: 4px 8px; font-size: .72rem; }
+      .card { border-radius: 13px; }
+      .upload-zone { min-height: 182px; }
+      .certificate { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .certificate dt { padding: 9px 0 1px; border-bottom: 0; font-size: .8rem; }
+      .certificate dd { padding: 0 0 9px; margin-bottom: 0; font-size: .9rem; }
+      .certificate dt:last-of-type, .certificate dd:last-of-type { border-bottom: 0; }
+    }
+    @media (max-width: 360px) {
+      .header-assurance { max-width: 145px; white-space: normal; line-height: 1.2; }
+      .intro-point { font-size: .68rem; }
+    }
   </style>
 </head>
 <body>
@@ -303,12 +796,19 @@
       <span class="brand-mark" aria-hidden="true">KE</span>
       <span class="brand-title">Kolay E-İmza</span>
       <span class="brand-subtitle">Belge doğrulama</span>
+      <span class="header-assurance"><span class="assurance-dot" aria-hidden="true"></span> Cihazınızda doğrulanır</span>
     </div>
   </header>
   <main>
     <section class="intro" aria-labelledby="page-title">
+      <div class="intro-eyebrow">Güvenli belge doğrulama</div>
       <h1 id="page-title">PDF imza doğrulama</h1>
       <p>Karekodla veya PDF içindeki doğrulama bağlantısıyla ilerleyin. İmza bütünlüğü ve sertifika zinciri bu tarayıcıda kontrol edilir; PDF dosyanız cihazınızdan gönderilmez.</p>
+      <div class="intro-points" aria-label="Doğrulama özellikleri">
+        <span class="intro-point"><span aria-hidden="true">✓</span> İmza bütünlüğü</span>
+        <span class="intro-point"><span aria-hidden="true">✓</span> Sertifika zinciri</span>
+        <span class="intro-point"><span aria-hidden="true">✓</span> Dosya cihazınızda kalır</span>
+      </div>
     </section>
 
     <section id="reference-card" class="card reference" aria-label="Karekod sertifika referansı">
@@ -320,7 +820,15 @@
     </section>
 
     <section id="code-entry" class="card" aria-labelledby="code-heading" hidden>
-      <h2 id="code-heading">PDF doğrulama kodu</h2>
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><path d="M12 14v3"></path></svg>
+        </span>
+        <div>
+          <h2 id="code-heading">PDF doğrulama kodu</h2>
+          <p class="section-subtitle">Belgeye özel kod ile imza kaydını eşleştirin.</p>
+        </div>
+      </div>
       <p class="card-copy">İmzalı PDF üzerindeki 6 karakterli kodu girin. Kod ve imza bu cihazda karşılaştırılır.</p>
       <label for="verification-code">6 karakterli kod</label>
       <input id="verification-code" class="verification-code" type="text" maxlength="6" minlength="6"
@@ -330,7 +838,15 @@
     </section>
 
     <section class="card" aria-labelledby="upload-heading">
-      <h2 id="upload-heading">İmzalı PDF belgesi</h2>
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M12 18v-6m-3 3 3-3 3 3"></path></svg>
+        </span>
+        <div>
+          <h2 id="upload-heading">İmzalı PDF belgesi</h2>
+          <p class="section-subtitle">Doğrulamak istediğiniz belgeyi seçin veya bu alana bırakın.</p>
+        </div>
+      </div>
       <p class="card-copy">Bağlantıya tıklamak dosyanıza erişim vermez. Doğrulamak istediğiniz PDF’i ayrıca cihazınızdan seçin.</p>
       <input id="pdf-file" class="file-input" type="file" accept="application/pdf,.pdf" aria-label="İmzalı PDF dosyası seçin">
       <label id="drop-zone" class="upload-zone" for="pdf-file">
@@ -354,10 +870,18 @@
     </section>
 
     <section id="result-section" class="card" aria-labelledby="result-heading" hidden>
-      <h2 id="result-heading">Doğrulama sonucu</h2>
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        </span>
+        <div>
+          <h2 id="result-heading">Doğrulama sonucu</h2>
+          <p class="section-subtitle">İmza ve sertifika kontrollerinin özeti.</p>
+        </div>
+      </div>
       <div id="overall-status" class="result-status" role="status" aria-live="polite"></div>
+      <div id="trust-overview" class="trust-overview" aria-label="Sertifika güven zinciri" hidden></div>
       <div id="checks" class="checks" aria-label="Doğrulama kontrolleri"></div>
-      <dl id="certificate-info" class="certificate" aria-label="İmzalayan sertifika bilgileri"></dl>
     </section>
     <p class="footer-note">PDF dosyası sunucuya yüklenmeden, cihazınızın tarayıcısında incelenir.</p>
   </main>
@@ -378,7 +902,7 @@
   const progress = document.querySelector("#progress");
   const resultSection = document.querySelector("#result-section");
   const overallStatus = document.querySelector("#overall-status");
-  const certificateInfo = document.querySelector("#certificate-info");
+  const trustOverview = document.querySelector("#trust-overview");
   const checksList = document.querySelector("#checks");
   let expectedFingerprint = readQrFingerprint(location.hash.slice(1));
   let codeMode = false;
@@ -429,14 +953,6 @@
     checksList.append(row);
   }
 
-  function addInfo(label, value) {
-    const dt = document.createElement("dt");
-    const dd = document.createElement("dd");
-    dt.textContent = label;
-    dd.textContent = value || "Belirtilmemiş";
-    certificateInfo.append(dt, dd);
-  }
-
   function formatDate(value) {
     if (!value) return "Belirtilmemiş";
     const date = value instanceof Date ? value : new Date(value);
@@ -458,6 +974,134 @@
     return (name?.typesAndValues || [])
       .map((item) => `${labels[item.type] || item.type}: ${item.value?.valueBlock?.value ?? ""}`)
       .join(" · ");
+  }
+
+  function commonName(name) {
+    const value = name?.typesAndValues?.find((item) => item.type === "2.5.4.3")
+      ?.value?.valueBlock?.value;
+    return value || formatName(name) || "Belirtilmemiş";
+  }
+
+  function shortFingerprint(value) {
+    return value && value.length > 24 ? `${value.slice(0, 12)}…${value.slice(-10)}` : value || "Belirtilmemiş";
+  }
+
+  function appendTrustFact(container, label, value, isHash = false) {
+    const fact = document.createElement("div");
+    fact.className = "trust-fact";
+    const factLabel = document.createElement("div");
+    factLabel.className = "trust-fact__label";
+    factLabel.textContent = label;
+    const factValue = document.createElement("div");
+    factValue.className = `trust-fact__value${isHash ? " hash" : ""}`;
+    factValue.textContent = value || "Belirtilmemiş";
+    fact.append(factLabel, factValue);
+    container.append(fact);
+  }
+
+  async function renderTrustOverview(outcomes) {
+    trustOverview.replaceChildren();
+    trustOverview.hidden = false;
+    const allTrusted = outcomes.every((item) => item.chainTrusted);
+    const anchorOutcome = outcomes.find((item) => item.chainTrusted && item.trustAnchor);
+    const anchor = anchorOutcome?.trustAnchor;
+    const anchorName = anchor ? commonName(anchor.subject) : "Güven zinciri doğrulanamadı";
+    const anchorFingerprint = anchor ? shortFingerprint(await fingerprint(anchor)) : "";
+
+    const identity = document.createElement("div");
+    identity.className = "trust-overview__identity";
+    const seal = document.createElement("span");
+    seal.className = "trust-seal";
+    seal.setAttribute("aria-hidden", "true");
+    seal.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"></path><path d="m9 12 2 2 4-4"></path></svg>';
+    const identityCopy = document.createElement("div");
+    identityCopy.className = "trust-overview__identity-copy";
+    const kicker = document.createElement("div");
+    kicker.className = "trust-overview__kicker";
+    kicker.textContent = "Sertifika güven zinciri";
+    const title = document.createElement("div");
+    title.className = "trust-overview__title";
+    title.textContent = anchorName;
+    const description = document.createElement("div");
+    description.className = "trust-overview__description";
+    description.textContent = anchor
+      ? formatName(anchor.subject)
+      : "Sertifika yolu güvenilir bir kök sertifikaya bağlanamadı.";
+    identityCopy.append(kicker, title, description);
+    const anchorState = document.createElement("span");
+    anchorState.className = `trust-state ${allTrusted ? "good" : "bad"}`;
+    anchorState.innerHTML = allTrusted ? "✓ Güvenilir kök sertifikaya ulaşıldı" : "! Güven zinciri doğrulanamadı";
+    identity.append(seal, identityCopy, anchorState);
+    if (anchorFingerprint) appendTrustFact(identity, "Kök sertifika SHA-256", anchorFingerprint, true);
+
+    const content = document.createElement("div");
+    content.className = "trust-overview__content";
+    for (const outcome of outcomes) {
+      const signature = document.createElement("article");
+      signature.className = "trust-signature";
+      const header = document.createElement("div");
+      header.className = "trust-signature__head";
+      const signerDetails = document.createElement("div");
+      const signerName = document.createElement("div");
+      signerName.className = "trust-signature__name";
+      signerName.textContent = commonName(outcome.signer.subject);
+      const signerIssuer = document.createElement("div");
+      signerIssuer.className = "trust-signature__issuer";
+      signerIssuer.textContent = `İmza #${outcome.index} · Sertifikayı veren: ${commonName(outcome.signer.issuer)}`;
+      signerDetails.append(signerName, signerIssuer);
+      const status = document.createElement("span");
+      const signatureTrusted = outcome.verified && outcome.chainTrusted;
+      status.className = `trust-state trust-state--light ${signatureTrusted ? "good" : "bad"}`;
+      status.textContent = signatureTrusted
+        ? "✓ İmza geçerli · kök güvenilir"
+        : "! İmza veya zincir doğrulanamadı";
+      header.append(signerDetails, status);
+
+      const facts = document.createElement("div");
+      facts.className = "trust-facts";
+      appendTrustFact(facts, "Sertifikayı veren", formatName(outcome.signer.issuer));
+      appendTrustFact(
+        facts,
+        "Sertifika geçerlilik aralığı",
+        `${formatDate(outcome.signer.notBefore?.value)} – ${formatDate(outcome.signer.notAfter?.value)}`,
+      );
+      appendTrustFact(
+        facts,
+        "Seri numarası",
+        outcome.signer.serialNumber?.valueBlock?.toString?.(),
+      );
+      appendTrustFact(
+        facts,
+        "Sertifika imza algoritması",
+        outcome.signer.signatureAlgorithm?.algorithmId,
+      );
+      appendTrustFact(facts, "İmzalayan sertifika SHA-256", shortFingerprint(outcome.fingerprint), true);
+      if (outcome.trustAnchor) {
+        appendTrustFact(facts, "Güvenilir kök", commonName(outcome.trustAnchor.subject));
+      }
+      signature.append(header, facts);
+
+      if (outcome.chainCertificates?.length) {
+        const path = document.createElement("div");
+        path.className = "trust-path";
+        for (const [index, certificate] of outcome.chainCertificates.entries()) {
+          if (index) {
+            const arrow = document.createElement("span");
+            arrow.className = "trust-path__arrow";
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "›";
+            path.append(arrow);
+          }
+          const step = document.createElement("span");
+          step.className = "trust-path__step";
+          step.textContent = commonName(certificate.subject);
+          path.append(step);
+        }
+        signature.append(path);
+      }
+      content.append(signature);
+    }
+    trustOverview.append(identity, content);
   }
 
   function certificateBytes(certificate) {
@@ -495,7 +1139,13 @@
             checkDate,
           });
           const result = await engine.verify();
-          if (result.result) return result;
+          if (result.result) {
+            return {
+              ...result,
+              trustAnchor: anchor,
+              chainCertificates: [...leafToIssuer, anchor],
+            };
+          }
           lastFailure = result.resultMessage || lastFailure;
         } catch (error) {
           lastFailure = error.message || String(error);
@@ -640,18 +1290,20 @@
         signer,
         chainTrusted: chain.result === true,
         chainMessage: chain.resultMessage || "",
+        trustAnchor: chain.trustAnchor || null,
+        chainCertificates: chain.chainCertificates || [],
       });
     }
     return { outcomes, codeMatches };
   }
 
-  function showResults(result, expectedCode) {
+  async function showResults(result, expectedCode) {
     const outcomes = result.outcomes;
     resultSection.hidden = false;
-    certificateInfo.replaceChildren();
     checksList.replaceChildren();
+    trustOverview.replaceChildren();
+    trustOverview.hidden = true;
     const matching = outcomes.find((item) => item.fingerprint === expectedFingerprint);
-    const display = matching || outcomes[0];
     const referenceMatches = expectedCode
       ? result.codeMatches === true
       : Boolean(matching);
@@ -672,6 +1324,7 @@
       : "Başarısız kontrolleri aşağıdan inceleyin.";
     message.append(detail);
     overallStatus.replaceChildren(symbol, message);
+    await renderTrustOverview(outcomes);
 
     addCheck("PDF imza alanı ve imzalı veri doğrulandı", allValid);
     if (expectedCode) {
@@ -685,11 +1338,6 @@
       allTrusted ? "" : outcomes.find((item) => !item.chainTrusted)?.chainMessage,
     );
 
-    addInfo("İmzalayan", formatName(display.signer.subject));
-    addInfo("Sertifikayı veren", formatName(display.signer.issuer));
-    addInfo("Sertifika seri numarası", display.signer.serialNumber?.valueBlock?.toString?.());
-    addInfo("Sertifika başlangıcı", formatDate(display.signer.notBefore?.value));
-    addInfo("Sertifika bitişi", formatDate(display.signer.notAfter?.value));
   }
 
   function setSelectedFile(file) {
@@ -750,12 +1398,13 @@
         new Uint8Array(await selectedFile.arrayBuffer()),
         expectedCode,
       );
-      showResults(result, expectedCode);
+      await showResults(result, expectedCode);
       progress.textContent = `${result.outcomes.length} imza kontrol edildi. PDF cihazınızdan gönderilmedi.`;
     } catch (error) {
       resultSection.hidden = false;
       checksList.replaceChildren();
-      certificateInfo.replaceChildren();
+      trustOverview.replaceChildren();
+      trustOverview.hidden = true;
       overallStatus.className = "result-status bad";
       const symbol = document.createElement("span");
       symbol.className = "result-symbol";
