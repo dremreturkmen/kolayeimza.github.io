@@ -177,6 +177,25 @@
       font-size: .92rem;
       font-weight: 650;
     }
+    .verification-code {
+      display: block;
+      width: min(100%, 280px);
+      min-height: 48px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border: 1px solid #9cb6c5;
+      border-radius: 9px;
+      color: var(--navy);
+      background: #fbfdfe;
+      font: 700 1.15rem/1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    .verification-code:focus-visible {
+      outline: 3px solid #6ab1d3;
+      outline-offset: 2px;
+    }
+    .code-hint { margin: 7px 0 0; color: var(--muted); font-size: .85rem; }
     .actions { margin-top: 16px; }
     button {
       display: inline-flex;
@@ -289,10 +308,10 @@
   <main>
     <section class="intro" aria-labelledby="page-title">
       <h1 id="page-title">PDF imza doğrulama</h1>
-      <p>İmzalı belgenizi seçin. İmza bütünlüğü ve sertifika zinciri bu tarayıcıda kontrol edilir; PDF dosyanız cihazınızdan gönderilmez.</p>
+      <p>Karekodla veya PDF içindeki doğrulama bağlantısıyla ilerleyin. İmza bütünlüğü ve sertifika zinciri bu tarayıcıda kontrol edilir; PDF dosyanız cihazınızdan gönderilmez.</p>
     </section>
 
-    <section class="card reference" aria-label="Karekod sertifika referansı">
+    <section id="reference-card" class="card reference" aria-label="Karekod sertifika referansı">
       <div>
         <p id="qr-message" class="reference-label">Karekod referansı alınıyor…</p>
         <code id="qr-fingerprint" class="reference-value">—</code>
@@ -300,9 +319,19 @@
       <span class="reference-icon" aria-hidden="true">✓</span>
     </section>
 
+    <section id="code-entry" class="card" aria-labelledby="code-heading" hidden>
+      <h2 id="code-heading">PDF doğrulama kodu</h2>
+      <p class="card-copy">İmzalı PDF üzerindeki 6 karakterli kodu girin. Kod ve imza bu cihazda karşılaştırılır.</p>
+      <label for="verification-code">6 karakterli kod</label>
+      <input id="verification-code" class="verification-code" type="text" maxlength="6" minlength="6"
+        inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false"
+        pattern="[A-HJ-NP-Z2-9]{6}" aria-describedby="code-hint">
+      <p id="code-hint" class="code-hint">Harf ve rakam girin; I, O, 0 ve 1 kullanılmaz.</p>
+    </section>
+
     <section class="card" aria-labelledby="upload-heading">
       <h2 id="upload-heading">İmzalı PDF belgesi</h2>
-      <p class="card-copy">Doğrulamak istediğiniz PDF dosyasını cihazınızdan seçin.</p>
+      <p class="card-copy">Bağlantıya tıklamak dosyanıza erişim vermez. Doğrulamak istediğiniz PDF’i ayrıca cihazınızdan seçin.</p>
       <input id="pdf-file" class="file-input" type="file" accept="application/pdf,.pdf" aria-label="İmzalı PDF dosyası seçin">
       <label id="drop-zone" class="upload-zone" for="pdf-file">
         <span class="upload-icon" aria-hidden="true">
@@ -338,6 +367,9 @@
 
   const qrMessage = document.querySelector("#qr-message");
   const qrFingerprint = document.querySelector("#qr-fingerprint");
+  const referenceCard = document.querySelector("#reference-card");
+  const codeEntry = document.querySelector("#code-entry");
+  const codeInput = document.querySelector("#verification-code");
   const fileInput = document.querySelector("#pdf-file");
   const dropZone = document.querySelector("#drop-zone");
   const uploadTitle = document.querySelector("#upload-title");
@@ -349,20 +381,33 @@
   const certificateInfo = document.querySelector("#certificate-info");
   const checksList = document.querySelector("#checks");
   let expectedFingerprint = readQrFingerprint(location.hash.slice(1));
+  let codeMode = false;
   let selectedFile = null;
 
   function readQrFingerprint(value) {
     const match = /^KE1:([a-fA-F0-9]{64})$/.exec(value);
-    if (!match) {
-      qrMessage.textContent = "Karekod referansı geçersiz";
-      qrFingerprint.textContent = "PDF doğrulanamaz";
-      return null;
-    }
-    const fingerprint = match[1].toUpperCase();
-    qrMessage.textContent = "Karekod sertifika referansı";
-    qrFingerprint.textContent = `${fingerprint.slice(0, 8)}…${fingerprint.slice(-8)}`;
-    return fingerprint;
+    return match ? match[1].toUpperCase() : null;
   }
+
+  function updateReferenceMode() {
+    expectedFingerprint = readQrFingerprint(location.hash.slice(1));
+    codeMode = !expectedFingerprint || new URLSearchParams(location.search).get("mode") === "code";
+    referenceCard.hidden = codeMode;
+    codeEntry.hidden = !codeMode;
+    if (expectedFingerprint) {
+      qrMessage.textContent = "Karekod sertifika referansı";
+      qrFingerprint.textContent = `${expectedFingerprint.slice(0, 8)}…${expectedFingerprint.slice(-8)}`;
+    }
+    updateVerifyButton();
+  }
+
+  function updateVerifyButton() {
+    const enteredCode = codeInput.value.trim().toUpperCase();
+    const codeIsValid = /^[A-HJ-NP-Z2-9]{6}$/.test(enteredCode);
+    verifyButton.disabled = !selectedFile || (codeMode ? !codeIsValid : !expectedFingerprint);
+  }
+
+  updateReferenceMode();
 
   function addCheck(label, passed, detail = "") {
     const row = document.createElement("div");
@@ -510,13 +555,44 @@
     return { signedBytes, cmsBytes };
   }
 
-  async function validatePdf(pdf) {
+  function decodePdfLiteralString(value) {
+    return value.slice(1, -1)
+      .replace(/\\([0-7]{1,3})/g, (_, octal) => String.fromCharCode(parseInt(octal, 8)))
+      .replace(/\\([\\()])/g, "$1")
+      .replace(/\\([nrtbf])/g, (_, code) => ({
+        n: "\n", r: "\r", t: "\t", b: "\b", f: "\f",
+      })[code]);
+  }
+
+  function readPdfVerificationCode(pdfText, byteRangeMatch) {
+    const [start, length, contentsStart, contentsLength] = byteRangeMatch.slice(1).map(Number);
+    const reasonFields = [...pdfText.matchAll(/\/Reason\s*(\((?:\\.|[^\\)])*\))/g)];
+    for (const reason of reasonFields) {
+      const codeMatch = /KE1CODE=([A-HJ-NP-Z2-9]{6})/.exec(decodePdfLiteralString(reason[1]));
+      if (!codeMatch) continue;
+
+      const reasonEnd = reason.index + reason[0].length;
+      const coveredBySignature =
+        (reason.index >= start && reasonEnd <= start + length)
+        || (reason.index >= contentsStart && reasonEnd <= contentsStart + contentsLength);
+      if (coveredBySignature) return { code: codeMatch[1], coveredBySignature };
+    }
+    return null;
+  }
+
+  async function validatePdf(pdf, expectedCode) {
     if (new TextDecoder("latin1").decode(pdf.subarray(0, 5)) !== "%PDF-") {
       throw new Error("Seçilen dosya PDF biçiminde değil.");
     }
     const pdfText = new TextDecoder("latin1").decode(pdf);
     const matches = [...pdfText.matchAll(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g)];
     if (!matches.length) throw new Error("PDF içinde doğrulanabilir bir imza bulunamadı.");
+    const codeMatches = expectedCode
+      ? matches.some((match) => {
+        const reference = readPdfVerificationCode(pdfText, match);
+        return reference?.code === expectedCode && reference.coveredBySignature;
+      })
+      : null;
 
     progress.textContent = "İmza ve sertifika zinciri inceleniyor…";
     const trustResponse = await fetch("./trust-bundle.pem", { cache: "no-cache" });
@@ -566,19 +642,22 @@
         chainMessage: chain.resultMessage || "",
       });
     }
-    return outcomes;
+    return { outcomes, codeMatches };
   }
 
-  function showResults(outcomes) {
+  function showResults(result, expectedCode) {
+    const outcomes = result.outcomes;
     resultSection.hidden = false;
     certificateInfo.replaceChildren();
     checksList.replaceChildren();
     const matching = outcomes.find((item) => item.fingerprint === expectedFingerprint);
     const display = matching || outcomes[0];
-    const qrMatches = Boolean(matching);
+    const referenceMatches = expectedCode
+      ? result.codeMatches === true
+      : Boolean(matching);
     const allValid = outcomes.every((item) => item.verified);
     const allTrusted = outcomes.every((item) => item.chainTrusted);
-    const passed = qrMatches && allValid && allTrusted;
+    const passed = referenceMatches && allValid && allTrusted;
 
     overallStatus.className = `result-status ${passed ? "good" : "bad"}`;
     const symbol = document.createElement("span");
@@ -595,7 +674,11 @@
     overallStatus.replaceChildren(symbol, message);
 
     addCheck("PDF imza alanı ve imzalı veri doğrulandı", allValid);
-    addCheck("Karekod sertifikası PDF imzalayanıyla eşleşiyor", qrMatches);
+    if (expectedCode) {
+      addCheck("6 karakterli doğrulama kodu PDF ile eşleşiyor", referenceMatches);
+    } else {
+      addCheck("Karekod sertifikası PDF imzalayanıyla eşleşiyor", referenceMatches);
+    }
     addCheck(
       "Sertifika zinciri güvenilir kök sertifikaya ulaşıyor",
       allTrusted,
@@ -615,8 +698,13 @@
     uploadTitle.textContent = file.name;
     uploadHint.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB · Bu cihazda işlenecek`;
     dropZone.classList.add("selected");
-    verifyButton.disabled = !expectedFingerprint;
+    updateVerifyButton();
   }
+
+  codeInput.addEventListener("input", () => {
+    codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    updateVerifyButton();
+  });
 
   fileInput.addEventListener("change", () => {
     selectedFile = fileInput.files?.[0] || null;
@@ -629,7 +717,7 @@
       uploadHint.textContent = "veya cihazınızdan seçmek için dokunun";
       dropZone.classList.remove("selected");
     }
-    verifyButton.disabled = !selectedFile || !expectedFingerprint;
+    updateVerifyButton();
   });
 
   for (const eventName of ["dragenter", "dragover"]) {
@@ -650,17 +738,20 @@
   });
 
   window.addEventListener("hashchange", () => {
-    expectedFingerprint = readQrFingerprint(location.hash.slice(1));
-    verifyButton.disabled = !selectedFile || !expectedFingerprint;
+    updateReferenceMode();
   });
 
   verifyButton.addEventListener("click", async () => {
     verifyButton.disabled = true;
     resultSection.hidden = true;
     try {
-      const outcomes = await validatePdf(new Uint8Array(await selectedFile.arrayBuffer()));
-      showResults(outcomes);
-      progress.textContent = `${outcomes.length} imza kontrol edildi. PDF cihazınızdan gönderilmedi.`;
+      const expectedCode = codeMode ? codeInput.value.trim().toUpperCase() : null;
+      const result = await validatePdf(
+        new Uint8Array(await selectedFile.arrayBuffer()),
+        expectedCode,
+      );
+      showResults(result, expectedCode);
+      progress.textContent = `${result.outcomes.length} imza kontrol edildi. PDF cihazınızdan gönderilmedi.`;
     } catch (error) {
       resultSection.hidden = false;
       checksList.replaceChildren();
@@ -674,7 +765,7 @@
       overallStatus.replaceChildren(symbol, message);
       progress.textContent = "PDF dosyası cihazınızda işlendi; sunucuya yüklenmedi.";
     } finally {
-      verifyButton.disabled = !selectedFile || !expectedFingerprint;
+      updateVerifyButton();
     }
   });
 </script>
