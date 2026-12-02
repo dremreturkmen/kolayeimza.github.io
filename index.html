@@ -1086,6 +1086,20 @@
     return { signedBytes, cmsBytes };
   }
 
+  function parseSignatureContent(cmsBytes, index) {
+    if (cmsBytes.every((byte) => byte === 0)) {
+      throw new Error(`İmza ${index}: PDF'deki imza alanı boş. Belgeyi imzalayıp yeniden deneyin.`);
+    }
+    try {
+      return pkijs.ContentInfo.fromBER(cmsBytes.buffer);
+    } catch (error) {
+      throw new Error(
+        `İmza ${index}: İmza verisi okunamadı. PDF bozulmuş veya desteklenmeyen bir imza biçimi içeriyor olabilir.`,
+        { cause: error },
+      );
+    }
+  }
+
   async function validatePdf(pdf) {
     if (new TextDecoder("latin1").decode(pdf.subarray(0, 5)) !== "%PDF-") {
       throw new Error("Seçilen dosya PDF biçiminde değil.");
@@ -1111,7 +1125,7 @@
 
     for (const [index, match] of matches.entries()) {
       const extracted = validateByteRange(match, pdf, pdfText);
-      const contentInfo = pkijs.ContentInfo.fromBER(extracted.cmsBytes.buffer);
+      const contentInfo = parseSignatureContent(extracted.cmsBytes, index + 1);
       if (contentInfo.contentType !== "1.2.840.113549.1.7.2") {
         throw new Error(`İmza ${index + 1}: desteklenmeyen imza biçimi.`);
       }
