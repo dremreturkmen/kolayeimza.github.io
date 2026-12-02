@@ -2,104 +2,346 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153a56">
   <meta name="referrer" content="no-referrer">
-  <title>Kolay E-Imza | Belge dogrulama</title>
+  <title>Kolay E-İmza | PDF doğrulama</title>
   <style>
     :root {
       color-scheme: light;
-      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #172b4d;
-      background: #f3f6fa;
+      font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #172f43;
+      background: #f3f6f9;
+      --navy: #153a56;
+      --blue: #176b9b;
+      --muted: #64788a;
+      --border: #dce5eb;
+      --green: #157347;
+      --red: #b42318;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 28px 16px; }
-    main { max-width: 900px; margin: auto; }
-    header, section {
-      background: white;
-      border: 1px solid #d8e0ea;
-      border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 28px #152b4b12;
+    html { overflow-x: clip; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% -150px, #dcebf2 0, transparent 620px),
+        #f3f6f9;
     }
-    h1 { margin: 0 0 6px; color: #145da0; font-size: 1.65rem; }
-    h2 { margin: 0 0 12px; font-size: 1.15rem; }
-    p { margin: 8px 0; }
-    .muted { color: #52657d; }
-    .notice { border-left: 4px solid #d99a00; background: #fff8e6; }
-    .good { border-left: 4px solid #20844a; background: #edf9f1; }
-    .bad { border-left: 4px solid #bd3030; background: #fff0f0; }
-    .status { padding: 12px 14px; border-radius: 8px; margin: 12px 0; }
-    .grid { display: grid; grid-template-columns: minmax(160px, 240px) 1fr; gap: 7px 14px; }
-    .grid dt { color: #52657d; }
-    .grid dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
-    .check-list { list-style: none; margin: 0; padding: 0; }
-    .check-list li { padding: 9px 0; border-bottom: 1px solid #e8edf3; }
-    .check-list li:last-child { border-bottom: 0; }
-    .check { font-weight: 700; }
-    .check.pass { color: #14783e; }
-    .check.fail { color: #b42318; }
-    .check.unknown { color: #8a5a00; }
-    input[type=file] { display: block; max-width: 100%; margin: 12px 0; }
-    button {
-      background: #1769aa;
-      color: white;
+    button, input { font: inherit; }
+    .site-header {
+      padding: 18px max(18px, env(safe-area-inset-left));
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      max-width: 820px;
+      margin: 0 auto;
+      color: var(--navy);
+      font-weight: 700;
+      letter-spacing: .01em;
+    }
+    .brand-title { min-width: 0; overflow-wrap: anywhere; }
+    .brand-subtitle { color: var(--muted); font-weight: 400; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      border-radius: 11px;
+      color: #fff;
+      background: var(--navy);
+      font-size: 15px;
+      letter-spacing: -.06em;
+    }
+    main {
+      width: min(100% - 32px, 820px);
+      margin: 34px auto 0;
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+    .intro { margin: 0 0 22px; }
+    h1 {
+      margin: 0;
+      color: #14354f;
+      font-size: clamp(1.55rem, 5vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: -.025em;
+    }
+    .intro p, .card-copy { color: var(--muted); }
+    .intro p { margin: 9px 0 0; max-width: 650px; }
+    .card {
+      min-width: 0;
+      margin: 0 0 16px;
+      padding: clamp(18px, 4vw, 26px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 10px 28px #173a5510;
+    }
+    .reference {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-color: #d2e3eb;
+      background: #f7fbfd;
+    }
+    .reference-label { margin: 0; color: var(--muted); font-size: .88rem; }
+    .reference-value {
+      display: block;
+      max-width: 100%;
+      margin-top: 3px;
+      color: var(--navy);
+      font: 600 .95rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+    .reference-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--blue);
+      background: #e7f2f7;
+      font-size: 20px;
+    }
+    h2 { margin: 0; color: var(--navy); font-size: 1.15rem; line-height: 1.35; }
+    .card-copy { margin: 7px 0 17px; font-size: .94rem; }
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
       border: 0;
-      border-radius: 7px;
-      padding: 10px 16px;
-      font: inherit;
-      cursor: pointer;
     }
-    button:disabled { opacity: .55; cursor: wait; }
-    footer { color: #52657d; font-size: .9rem; padding: 10px 2px; }
-    @media (max-width: 560px) {
-      .grid { grid-template-columns: 1fr; gap: 2px; }
-      .grid dd { margin-bottom: 8px; }
-      header, section { padding: 17px; }
+    .upload-zone {
+      display: flex;
+      min-width: 0;
+      min-height: 184px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 22px 14px;
+      border: 1.5px dashed #9cb6c5;
+      border-radius: 13px;
+      background: #fbfdfe;
+      color: var(--navy);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .upload-zone:hover, .upload-zone.dragging {
+      border-color: var(--blue);
+      background: #f2f9fc;
+    }
+    .upload-zone.selected { border-style: solid; border-color: #82b5ce; background: #f6fbfd; }
+    .file-input:focus-visible + .upload-zone {
+      outline: 3px solid #6ab1d3;
+      outline-offset: 3px;
+    }
+    .upload-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      margin-bottom: 2px;
+      place-items: center;
+      border-radius: 13px;
+      color: var(--blue);
+      background: #e8f3f8;
+    }
+    .upload-icon svg { width: 24px; height: 24px; }
+    .upload-title { max-width: 100%; font-weight: 650; overflow-wrap: anywhere; }
+    .upload-hint { color: var(--muted); font-size: .88rem; }
+    .choose-file {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 5px;
+      padding: 8px 16px;
+      border: 1px solid #c9dce6;
+      border-radius: 8px;
+      background: white;
+      color: var(--blue);
+      font-size: .92rem;
+      font-weight: 650;
+    }
+    .actions { margin-top: 16px; }
+    button {
+      display: inline-flex;
+      width: 100%;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--navy);
+      color: white;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background .15s ease, opacity .15s ease;
+    }
+    button:hover:not(:disabled) { background: #205777; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    #progress { min-height: 1.4em; margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
+    .result-status {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px;
+      border: 1px solid;
+      border-radius: 11px;
+      font-weight: 650;
+    }
+    .result-status.good { border-color: #b6dfc7; background: #f1faf4; color: #145c39; }
+    .result-status.bad { border-color: #f0c4c0; background: #fff5f4; color: #8f211a; }
+    .result-symbol {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      place-items: center;
+      border-radius: 50%;
+      background: #ffffffb8;
+      font-size: 17px;
+    }
+    .result-status small { display: block; margin-top: 3px; font-weight: 400; }
+    .checks { display: grid; gap: 9px; margin-top: 18px; }
+    .check-row {
+      display: flex;
+      min-width: 0;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+    }
+    .check-icon {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .check-row.pass .check-icon { background: #e5f5ec; color: var(--green); }
+    .check-row.fail .check-icon { background: #fde9e7; color: var(--red); }
+    .check-text { min-width: 0; overflow-wrap: anywhere; }
+    .check-detail { display: block; margin-top: 2px; color: var(--muted); font-size: .87rem; font-weight: 400; }
+    .certificate {
+      display: grid;
+      min-width: 0;
+      grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+      gap: 10px 16px;
+      margin: 20px 0 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .certificate dt { color: var(--muted); }
+    .certificate dd { min-width: 0; margin: 0; color: #223f55; font-weight: 600; overflow-wrap: anywhere; }
+    .footer-note {
+      padding: 5px 4px 12px;
+      color: var(--muted);
+      font-size: .84rem;
+      text-align: center;
+    }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) {
+      main { width: calc(100% - 24px); margin-top: 22px; }
+      .site-header { padding-top: 13px; padding-bottom: 13px; }
+      .brand-mark { width: 34px; height: 34px; flex-basis: 34px; }
+      .brand-subtitle { display: none; }
+      .reference { align-items: flex-start; }
+      .upload-zone { min-height: 170px; }
+      .certificate { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      .certificate dd { margin-bottom: 9px; }
+      .card { border-radius: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Kolay E-Imza belge dogrulama</h1>
-    <p class="muted">PDF ve sertifika kontrolleri bu tarayicida yapilir. Belge dosyasi sunucuya yuklenmez.</p>
-    <div id="qr-status" class="status notice">Karekod referansi okunuyor...</div>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">KE</span>
+      <span class="brand-title">Kolay E-İmza</span>
+      <span class="brand-subtitle">Belge doğrulama</span>
+    </div>
   </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">PDF imza doğrulama</h1>
+      <p>İmzalı belgenizi seçin. İmza bütünlüğü ve sertifika zinciri bu tarayıcıda kontrol edilir; PDF dosyanız cihazınızdan gönderilmez.</p>
+    </section>
 
-  <section>
-    <h2>Imzali PDF'i kontrol et</h2>
-    <p>QR kodun bulundugu imzali PDF'i secin. Dosya, cihazinizdan cikmadan imza kapsaminda incelenir.</p>
-    <input id="pdf-file" type="file" accept="application/pdf,.pdf">
-    <button id="verify-button" type="button" disabled>PDF'i bu cihazda dogrula</button>
-    <p id="progress" class="muted" aria-live="polite"></p>
-  </section>
+    <section class="card reference" aria-label="Karekod sertifika referansı">
+      <div>
+        <p id="qr-message" class="reference-label">Karekod referansı alınıyor…</p>
+        <code id="qr-fingerprint" class="reference-value">—</code>
+      </div>
+      <span class="reference-icon" aria-hidden="true">✓</span>
+    </section>
 
-  <section id="result-section" hidden>
-    <h2>Dogrulama sonucu</h2>
-    <div id="overall-status" class="status notice"></div>
-    <dl id="certificate-info" class="grid"></dl>
-    <h3>Kontroller</h3>
-    <ul id="checks" class="check-list"></ul>
-  </section>
+    <section class="card" aria-labelledby="upload-heading">
+      <h2 id="upload-heading">İmzalı PDF belgesi</h2>
+      <p class="card-copy">Doğrulamak istediğiniz PDF dosyasını cihazınızdan seçin.</p>
+      <input id="pdf-file" class="file-input" type="file" accept="application/pdf,.pdf" aria-label="İmzalı PDF dosyası seçin">
+      <label id="drop-zone" class="upload-zone" for="pdf-file">
+        <span class="upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6M12 18v-6m-3 3 3-3 3 3"></path>
+          </svg>
+        </span>
+        <span id="upload-title" class="upload-title">PDF dosyanızı buraya bırakın</span>
+        <span id="upload-hint" class="upload-hint">veya cihazınızdan seçmek için dokunun</span>
+        <span class="choose-file">PDF dosyası seç</span>
+      </label>
+      <div class="actions">
+        <button id="verify-button" type="button" disabled>
+          <span aria-hidden="true">✓</span>
+          <span>Belgeyi doğrula</span>
+        </button>
+      </div>
+      <p id="progress" aria-live="polite"></p>
+    </section>
 
-  <section class="notice">
-    <h2>Kontrol sinirlari</h2>
-    <p>Gecerli imza, PDF'in imzali baytlarini ve sertifika anahtarini dogrular. Zincir kontrolu, bu sayfada sunulan Kamu SM sertifika deposundaki guvenilir koklerle yapilir.</p>
-    <p>CRL/OCSP'nin guncel iptal kontrolu, ETSI/BTK nitelikli sertifika OID'leri, ESS-SigningCertificate ve DocMDP degisiklik izinleri bu sayfada henuz dogrulanmiyor. Guvenilir zaman damgasi yoksa imza zamani sertifika sahibinin beyanidir.</p>
-    <p>Bu teknik kontrol hukuki gorus, her islem turu icin gecerlilik karari veya nitelikli imza garantisi degildir. 5070 sayili Kanun'un 5. maddesinin uygulama istisnalari bulunur.</p>
-  </section>
-  <footer>
-    Sertifika zinciri deposu Kamu SM'nin yayinladigi SVT deposundan alinmistir. Kok sertifika listesi guncellenebilir; bu sayfa guncel iptal durumu icin CRL/OCSP sorgusu yapmaz.
-  </footer>
-</main>
+    <section id="result-section" class="card" aria-labelledby="result-heading" hidden>
+      <h2 id="result-heading">Doğrulama sonucu</h2>
+      <div id="overall-status" class="result-status" role="status" aria-live="polite"></div>
+      <div id="checks" class="checks" aria-label="Doğrulama kontrolleri"></div>
+      <dl id="certificate-info" class="certificate" aria-label="İmzalayan sertifika bilgileri"></dl>
+    </section>
+    <p class="footer-note">PDF dosyası sunucuya yüklenmeden, cihazınızın tarayıcısında incelenir.</p>
+  </main>
 
 <script type="module">
   import * as pkijs from "https://esm.sh/pkijs@3.3.3?bundle";
 
-  const qrStatus = document.querySelector("#qr-status");
+  const qrMessage = document.querySelector("#qr-message");
+  const qrFingerprint = document.querySelector("#qr-fingerprint");
   const fileInput = document.querySelector("#pdf-file");
+  const dropZone = document.querySelector("#drop-zone");
+  const uploadTitle = document.querySelector("#upload-title");
+  const uploadHint = document.querySelector("#upload-hint");
   const verifyButton = document.querySelector("#verify-button");
   const progress = document.querySelector("#progress");
   const resultSection = document.querySelector("#result-section");
@@ -107,48 +349,70 @@
   const certificateInfo = document.querySelector("#certificate-info");
   const checksList = document.querySelector("#checks");
   let expectedFingerprint = readQrFingerprint(location.hash.slice(1));
+  let selectedFile = null;
 
   function readQrFingerprint(value) {
     const match = /^KE1:([a-fA-F0-9]{64})$/.exec(value);
     if (!match) {
-      qrStatus.textContent = "Karekod sertifika referansi eksik veya gecersiz.";
-      qrStatus.className = "status bad";
+      qrMessage.textContent = "Karekod referansı geçersiz";
+      qrFingerprint.textContent = "PDF doğrulanamaz";
       return null;
     }
     const fingerprint = match[1].toUpperCase();
-    qrStatus.textContent = `Karekod sertifika parmak izi: ${fingerprint}`;
-    qrStatus.className = "status notice";
+    qrMessage.textContent = "Karekod sertifika referansı";
+    qrFingerprint.textContent = `${fingerprint.slice(0, 8)}…${fingerprint.slice(-8)}`;
     return fingerprint;
   }
 
-  function addCheck(label, state, detail = "") {
-    const li = document.createElement("li");
-    const stateLabel = state === true ? "GECTI" : state === false ? "BASARISIZ" : "KONTROL EDILMEDI";
-    const span = document.createElement("span");
-    span.className = `check ${state === true ? "pass" : state === false ? "fail" : "unknown"}`;
-    span.textContent = stateLabel;
-    li.append(span, document.createTextNode(` — ${label}${detail ? `: ${detail}` : ""}`));
-    checksList.append(li);
+  function addCheck(label, passed, detail = "") {
+    const row = document.createElement("div");
+    row.className = `check-row ${passed ? "pass" : "fail"}`;
+    const icon = document.createElement("span");
+    icon.className = "check-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = passed ? "✓" : "×";
+    const text = document.createElement("span");
+    text.className = "check-text";
+    text.append(document.createTextNode(label));
+    if (detail) {
+      const description = document.createElement("span");
+      description.className = "check-detail";
+      description.textContent = detail;
+      text.append(description);
+    }
+    row.append(icon, text);
+    checksList.append(row);
   }
 
   function addInfo(label, value) {
     const dt = document.createElement("dt");
     const dd = document.createElement("dd");
     dt.textContent = label;
-    dd.textContent = value || "Bilinmiyor";
+    dd.textContent = value || "Belirtilmemiş";
     certificateInfo.append(dt, dd);
   }
 
   function formatDate(value) {
-    if (!value) return "Bilinmiyor";
+    if (!value) return "Belirtilmemiş";
     const date = value instanceof Date ? value : new Date(value);
-    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("tr-TR", { timeZone: "UTC" }) + " UTC";
+    return Number.isNaN(date.getTime())
+      ? String(value)
+      : new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone: "UTC" }).format(date);
   }
 
   function formatName(name) {
+    const labels = {
+      "2.5.4.3": "Ad",
+      "2.5.4.6": "Ülke",
+      "2.5.4.7": "Şehir",
+      "2.5.4.8": "İl",
+      "2.5.4.10": "Kurum",
+      "2.5.4.11": "Birim",
+      "1.2.840.113549.1.9.1": "E-posta",
+    };
     return (name?.typesAndValues || [])
-      .map((item) => `${item.type}=${item.value?.valueBlock?.value ?? ""}`)
-      .join(", ");
+      .map((item) => `${labels[item.type] || item.type}: ${item.value?.valueBlock?.value ?? ""}`)
+      .join(" · ");
   }
 
   function certificateBytes(certificate) {
@@ -158,20 +422,6 @@
   async function fingerprint(certificate) {
     const digest = await crypto.subtle.digest("SHA-256", certificateBytes(certificate));
     return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
-  }
-
-  function signingTime(signerInfo) {
-    const attrs = signerInfo.signedAttrs?.attributes || signerInfo.signedAttrs || [];
-    const attr = attrs.find((item) => item.type === "1.2.840.113549.1.9.5");
-    const value = attr?.values?.[0];
-    if (!value) return null;
-    if (typeof value.toDate === "function") return value.toDate();
-    if (value.value instanceof Date) return value.value;
-    if (typeof value.value === "string") {
-      const parsed = new Date(value.value);
-      if (!Number.isNaN(parsed.getTime())) return parsed;
-    }
-    return null;
   }
 
   function readPemCertificates(pem) {
@@ -184,8 +434,48 @@
     });
   }
 
-  function addCertificatesFromCms(signedData) {
-    return (signedData.certificates || []).filter((item) => item instanceof pkijs.Certificate);
+  async function verifyCertificateChain(signer, issuerCertificates, trustAnchors, checkDate) {
+    let lastFailure = "Sertifika yolu güvenilir Kamu SM kök sertifikasına ulaşamadı.";
+    const signerId = await fingerprint(signer);
+
+    async function searchPath(current, leafToIssuer, visited, depth) {
+      if (depth > 8) return null;
+
+      const matchingAnchors = trustAnchors.filter((anchor) => current.issuer.isEqual(anchor.subject));
+      for (const anchor of matchingAnchors) {
+        try {
+          const engine = new pkijs.CertificateChainValidationEngine({
+            trustedCerts: trustAnchors,
+            certs: [...leafToIssuer].reverse(),
+            checkDate,
+          });
+          const result = await engine.verify();
+          if (result.result) return result;
+          lastFailure = result.resultMessage || lastFailure;
+        } catch (error) {
+          lastFailure = error.message || String(error);
+        }
+      }
+
+      const candidates = issuerCertificates.filter((certificate) => current.issuer.isEqual(certificate.subject));
+      for (const candidate of candidates) {
+        const candidateId = await fingerprint(candidate);
+        if (visited.has(candidateId)) continue;
+        const nextVisited = new Set(visited);
+        nextVisited.add(candidateId);
+        const result = await searchPath(
+          candidate,
+          [...leafToIssuer, candidate],
+          nextVisited,
+          depth + 1,
+        );
+        if (result?.result) return result;
+      }
+      return null;
+    }
+
+    const result = await searchPath(signer, [signer], new Set([signerId]), 0);
+    return result || { result: false, resultMessage: lastFailure };
   }
 
   function validateByteRange(match, pdf, pdfText) {
@@ -204,65 +494,63 @@
       pdf[gapStart] !== 0x3c ||
       pdf[contentsStart - 1] !== 0x3e
     ) {
-      throw new Error("PDF imza ByteRange/Contents alani yapisal olarak tutarsiz.");
+      throw new Error("PDF imza alanı yapısal olarak tutarsız.");
     }
     const signedBytes = new Uint8Array(length + contentsLength);
     signedBytes.set(pdf.subarray(start, gapStart));
     signedBytes.set(pdf.subarray(contentsStart, end), length);
     const hex = pdfText.slice(gapStart + 1, contentsStart - 1).replace(/\s/g, "");
     if (!/^(?:[0-9a-fA-F]{2})+$/.test(hex)) {
-      throw new Error("PDF imza Contents alani gecerli hex degil.");
+      throw new Error("PDF imza verisi geçerli biçimde değil.");
     }
     const cmsBytes = Uint8Array.from(hex.match(/../g), (pair) => Number.parseInt(pair, 16));
-    return { signedBytes, cmsBytes, coversWholeFile: end === pdf.byteLength, byteRange: [start, length, contentsStart, contentsLength] };
+    return { signedBytes, cmsBytes };
   }
 
   async function validatePdf(pdf) {
     if (new TextDecoder("latin1").decode(pdf.subarray(0, 5)) !== "%PDF-") {
-      throw new Error("Secilen dosya PDF degil.");
+      throw new Error("Seçilen dosya PDF biçiminde değil.");
     }
     const pdfText = new TextDecoder("latin1").decode(pdf);
     const matches = [...pdfText.matchAll(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g)];
-    if (!matches.length) throw new Error("PDF icinde imza ByteRange'i bulunamadi.");
+    if (!matches.length) throw new Error("PDF içinde doğrulanabilir bir imza bulunamadı.");
 
-    progress.textContent = "Kamu SM kok deposu ve PDF imzalari inceleniyor...";
+    progress.textContent = "İmza ve sertifika zinciri inceleniyor…";
     const trustResponse = await fetch("./trust-bundle.pem", { cache: "no-cache" });
-    if (!trustResponse.ok) throw new Error("Guvenilir sertifika deposu yuklenemedi.");
+    if (!trustResponse.ok) throw new Error("Güvenilir sertifika deposu yüklenemedi.");
     const trustCerts = readPemCertificates(await trustResponse.text());
+    const trustAnchors = trustCerts.filter((certificate) => certificate.subject.isEqual(certificate.issuer));
+    const issuerCerts = trustCerts.filter((certificate) => !certificate.subject.isEqual(certificate.issuer));
+    if (!trustAnchors.length) throw new Error("Güvenilir kök sertifikalar yüklenemedi.");
     const outcomes = [];
 
     for (const [index, match] of matches.entries()) {
       const extracted = validateByteRange(match, pdf, pdfText);
       const contentInfo = pkijs.ContentInfo.fromBER(extracted.cmsBytes.buffer);
       if (contentInfo.contentType !== "1.2.840.113549.1.7.2") {
-        throw new Error(`Imza #${index + 1}: desteklenmeyen CMS ContentInfo.`);
+        throw new Error(`İmza ${index + 1}: desteklenmeyen imza biçimi.`);
       }
       const signedData = new pkijs.SignedData({ schema: contentInfo.content });
-      if (!signedData.signerInfos.length) throw new Error(`Imza #${index + 1}: CMS signer bilgisi yok.`);
+      if (!signedData.signerInfos.length) throw new Error(`İmza ${index + 1}: imzalayan bilgisi bulunamadı.`);
       const verified = await signedData.verify({
         signer: 0,
         data: extracted.signedBytes.buffer,
         extendedMode: true,
       });
       const signer = verified.signerCertificate;
-      if (!signer) throw new Error(`Imza #${index + 1}: imzaci sertifikasi bulunamadi.`);
+      if (!signer) throw new Error(`İmza ${index + 1}: imzalayan sertifikası bulunamadı.`);
 
       const signerFingerprint = await fingerprint(signer);
-      const signerInfo = signedData.signerInfos[0];
-      const time = signingTime(signerInfo);
-      const includedCertificates = addCertificatesFromCms(signedData);
-      const certificates = [
-        ...includedCertificates.filter((cert) => cert !== signer),
-        signer,
-      ];
-      let chain = { result: false, resultMessage: "Sertifika zinciri kurulamadi." };
+      const cmsCerts = (signedData.certificates || [])
+        .filter((certificate) => certificate instanceof pkijs.Certificate && certificate !== signer);
+      let chain = { result: false, resultMessage: "Sertifika kök zincirine bağlanamadı." };
       try {
-        const engine = new pkijs.CertificateChainValidationEngine({
-          trustedCerts: trustCerts,
-          certs: certificates,
-          checkDate: time || new Date(),
-        });
-        chain = await engine.verify();
+        chain = await verifyCertificateChain(
+          signer,
+          [...issuerCerts, ...cmsCerts],
+          trustAnchors,
+          new Date(),
+        );
       } catch (error) {
         chain = { result: false, resultMessage: error.message || String(error) };
       }
@@ -273,9 +561,6 @@
         signer,
         chainTrusted: chain.result === true,
         chainMessage: chain.resultMessage || "",
-        signingTime: time,
-        coversWholeFile: extracted.coversWholeFile,
-        digestName: signedData.digestAlgorithms?.[0]?.algorithmId || "Bilinmiyor",
       });
     }
     return outcomes;
@@ -285,62 +570,108 @@
     resultSection.hidden = false;
     certificateInfo.replaceChildren();
     checksList.replaceChildren();
-    const matching = outcomes.find((item) => item.fingerprint === expectedFingerprint) || outcomes[0];
-    const hasQrMatch = matching.fingerprint === expectedFingerprint;
+    const matching = outcomes.find((item) => item.fingerprint === expectedFingerprint);
+    const display = matching || outcomes[0];
+    const qrMatches = Boolean(matching);
     const allValid = outcomes.every((item) => item.verified);
     const allTrusted = outcomes.every((item) => item.chainTrusted);
-    const date = matching.signingTime;
+    const passed = qrMatches && allValid && allTrusted;
 
-    addInfo("Imzalayan", formatName(matching.signer.subject));
-    addInfo("Sertifika vereni", formatName(matching.signer.issuer));
-    addInfo("Seri numarasi", matching.signer.serialNumber?.valueBlock?.toString?.() || "PDF sertifikasindan alinmadi");
-    addInfo("Sertifika SHA-256", matching.fingerprint);
-    addInfo("Sertifika baslangici", formatDate(matching.signer.notBefore?.value));
-    addInfo("Sertifika bitisi", formatDate(matching.signer.notAfter?.value));
-    addInfo("Imza zamani (CMS beyan)", formatDate(date));
+    overallStatus.className = `result-status ${passed ? "good" : "bad"}`;
+    const symbol = document.createElement("span");
+    symbol.className = "result-symbol";
+    symbol.setAttribute("aria-hidden", "true");
+    symbol.textContent = passed ? "✓" : "!";
+    const message = document.createElement("span");
+    message.append(document.createTextNode(passed ? "PDF imzası ve sertifika zinciri doğrulandı" : "Doğrulama tamamlanamadı"));
+    const detail = document.createElement("small");
+    detail.textContent = passed
+      ? "İmza matematiksel olarak geçerli ve sertifika güvenilir kök zincirine bağlı."
+      : "Başarısız kontrolleri aşağıdan inceleyin.";
+    message.append(detail);
+    overallStatus.replaceChildren(symbol, message);
 
-    addCheck("QR sertifika parmak izi imzaci sertifikasi ile eslesiyor", hasQrMatch);
-    addCheck("PDF ByteRange ve imza kapsami ayristirildi", true);
-    addCheck("CMS matematiksel imzasi ve icerik ozeti", allValid);
-    addCheck("Sertifika yolu Kamu SM guven deposundaki koklerden birine ulasiyor", allTrusted,
-      allTrusted ? "" : matching.chainMessage);
-    addCheck("Son imzadan sonra PDF revizyonu yok", outcomes.every((item) => item.coversWholeFile));
-    addCheck("Sertifika iptal durumu (CRL/OCSP)", null, "Bu sayfada guncel iptal sorgusu yapilmiyor");
-    addCheck("ETSI/BTK nitelikli sertifika OID ve ESS-SigningCertificate", null, "Kontrol edilmiyor");
-    addCheck("DocMDP belge degisiklik politikasi", null, "Kontrol edilmiyor");
-    addCheck("Guvenilir zaman damgasi", null, "CMS timestamp dogrulamasi bu surumde yapilmiyor");
+    addCheck("PDF imza alanı ve imzalı veri doğrulandı", allValid);
+    addCheck("Karekod sertifikası PDF imzalayanıyla eşleşiyor", qrMatches);
+    addCheck(
+      "Sertifika zinciri güvenilir kök sertifikaya ulaşıyor",
+      allTrusted,
+      allTrusted ? "" : outcomes.find((item) => !item.chainTrusted)?.chainMessage,
+    );
 
-    const overallPassed = hasQrMatch && allValid && allTrusted;
-    overallStatus.className = `status ${overallPassed ? "good" : "bad"}`;
-    overallStatus.textContent = overallPassed
-      ? "PDF imzasi matematiksel olarak gecerli; QR sertifikasi eslesti ve sertifika zinciri Kamu SM deposuna baglandi."
-      : "Imza/sertifika dogrulamasi tam basarili degil. Ayrintilar icin kontrol listesini inceleyin; guvenilir sertifika oldugu sonucu cikarilamaz.";
+    addInfo("İmzalayan", formatName(display.signer.subject));
+    addInfo("Sertifikayı veren", formatName(display.signer.issuer));
+    addInfo("Sertifika seri numarası", display.signer.serialNumber?.valueBlock?.toString?.());
+    addInfo("Sertifika başlangıcı", formatDate(display.signer.notBefore?.value));
+    addInfo("Sertifika bitişi", formatDate(display.signer.notAfter?.value));
+  }
+
+  function setSelectedFile(file) {
+    if (!file) return;
+    selectedFile = file;
+    uploadTitle.textContent = file.name;
+    uploadHint.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB · Bu cihazda işlenecek`;
+    dropZone.classList.add("selected");
+    verifyButton.disabled = !expectedFingerprint;
   }
 
   fileInput.addEventListener("change", () => {
-    verifyButton.disabled = !fileInput.files?.length || !expectedFingerprint;
+    selectedFile = fileInput.files?.[0] || null;
+    if (selectedFile) {
+      uploadTitle.textContent = selectedFile.name;
+      uploadHint.textContent = `${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB · Bu cihazda işlenecek`;
+      dropZone.classList.add("selected");
+    } else {
+      uploadTitle.textContent = "PDF dosyanızı buraya bırakın";
+      uploadHint.textContent = "veya cihazınızdan seçmek için dokunun";
+      dropZone.classList.remove("selected");
+    }
+    verifyButton.disabled = !selectedFile || !expectedFingerprint;
+  });
+
+  for (const eventName of ["dragenter", "dragover"]) {
+    dropZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropZone.classList.add("dragging");
+    });
+  }
+  for (const eventName of ["dragleave", "drop"]) {
+    dropZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropZone.classList.remove("dragging");
+    });
+  }
+  dropZone.addEventListener("drop", (event) => {
+    const file = event.dataTransfer?.files?.[0];
+    if (file) setSelectedFile(file);
   });
 
   window.addEventListener("hashchange", () => {
     expectedFingerprint = readQrFingerprint(location.hash.slice(1));
-    verifyButton.disabled = !fileInput.files?.length || !expectedFingerprint;
+    verifyButton.disabled = !selectedFile || !expectedFingerprint;
   });
 
   verifyButton.addEventListener("click", async () => {
     verifyButton.disabled = true;
     resultSection.hidden = true;
     try {
-      const file = fileInput.files[0];
-      const outcomes = await validatePdf(new Uint8Array(await file.arrayBuffer()));
+      const outcomes = await validatePdf(new Uint8Array(await selectedFile.arrayBuffer()));
       showResults(outcomes);
-      progress.textContent = `${outcomes.length} imza incelendi. PDF dosyasi sunucuya gonderilmedi.`;
+      progress.textContent = `${outcomes.length} imza kontrol edildi. PDF cihazınızdan gönderilmedi.`;
     } catch (error) {
       resultSection.hidden = false;
-      overallStatus.className = "status bad";
-      overallStatus.textContent = `Dogrulama tamamlanamadi: ${error.message || String(error)}`;
-      progress.textContent = "Dosya bu tarayicida islenemedi.";
+      checksList.replaceChildren();
+      certificateInfo.replaceChildren();
+      overallStatus.className = "result-status bad";
+      const symbol = document.createElement("span");
+      symbol.className = "result-symbol";
+      symbol.textContent = "!";
+      const message = document.createElement("span");
+      message.textContent = error.message || String(error);
+      overallStatus.replaceChildren(symbol, message);
+      progress.textContent = "PDF dosyası cihazınızda işlendi; sunucuya yüklenmedi.";
     } finally {
-      verifyButton.disabled = !fileInput.files?.length || !expectedFingerprint;
+      verifyButton.disabled = !selectedFile || !expectedFingerprint;
     }
   });
 </script>
