@@ -1056,8 +1056,8 @@
     return result || { result: false, resultMessage: lastFailure };
   }
 
-  function validateByteRange(match, pdf, pdfText) {
-    const [start, length, contentsStart, contentsLength] = match.slice(1).map(Number);
+  function validateByteRange(signature, pdf, pdfText) {
+    const [start, length, contentsStart, contentsLength] = signature.range;
     const gapStart = start + length;
     const end = contentsStart + contentsLength;
     if (
@@ -1082,6 +1082,10 @@
       throw new Error("PDF imza verisi geçerli biçimde değil.");
     }
     const cmsBytes = Uint8Array.from(hex.match(/../g), (pair) => Number.parseInt(pair, 16));
+    if (cmsBytes.length !== signature.contents.length ||
+        cmsBytes.some((byte, index) => byte !== signature.contents[index])) {
+      throw new Error("PDF imza içeriği etkin imza alanıyla eşleşmiyor.");
+    }
     return { signedBytes, cmsBytes };
   }
 
@@ -1104,10 +1108,10 @@
       throw new Error("Seçilen dosya PDF biçiminde değil.");
     }
     const pdfText = new TextDecoder("latin1").decode(pdf);
-    const matches = [...pdfText.matchAll(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g)];
-    if (!matches.length) throw new Error("PDF içinde doğrulanabilir bir imza bulunamadı.");
-    const coversWholeFile = matches.some((match) =>
-      Number(match[3]) + Number(match[4]) === pdf.byteLength);
+    const { activePdfSignatures } = await import("./web-assets/pdf-signatures.bundle.js?v=20261202-fields");
+    const signatures = await activePdfSignatures(pdf);
+    if (!signatures.length) throw new Error("PDF içinde doğrulanabilir bir imza bulunamadı.");
+    const coversWholeFile = signatures.some(({ range }) => range[2] + range[3] === pdf.byteLength);
 
     progress.textContent = "İmza ve sertifika zinciri inceleniyor…";
     const [anchorResponse, issuerResponse] = await Promise.all([
@@ -1122,8 +1126,8 @@
     if (!trustAnchors.length) throw new Error("Güvenilir kök sertifikalar yüklenemedi.");
     const outcomes = [];
 
-    for (const [index, match] of matches.entries()) {
-      const extracted = validateByteRange(match, pdf, pdfText);
+    for (const [index, signature] of signatures.entries()) {
+      const extracted = validateByteRange(signature, pdf, pdfText);
       const contentInfo = parseSignatureContent(extracted.cmsBytes, index + 1);
       if (contentInfo.contentType !== "1.2.840.113549.1.7.2") {
         throw new Error(`İmza ${index + 1}: desteklenmeyen imza biçimi.`);
