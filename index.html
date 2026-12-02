@@ -1124,7 +1124,7 @@
   }
 
   async function verifyCertificateChain(signer, issuerCertificates, trustAnchors, checkDate) {
-    let lastFailure = "Sertifika yolu güvenilir Kamu SM kök sertifikasına ulaşamadı.";
+    let lastFailure = "Sertifika yolu güven deposundaki bir ESHS kök sertifikasına ulaşamadı.";
     const signerId = await fingerprint(signer);
 
     async function searchPath(current, leafToIssuer, visited, depth) {
@@ -1245,11 +1245,15 @@
       : null;
 
     progress.textContent = "İmza ve sertifika zinciri inceleniyor…";
-    const trustResponse = await fetch("./trust-bundle.pem", { cache: "no-cache" });
-    if (!trustResponse.ok) throw new Error("Güvenilir sertifika deposu yüklenemedi.");
-    const trustCerts = readPemCertificates(await trustResponse.text());
-    const trustAnchors = trustCerts.filter((certificate) => certificate.subject.isEqual(certificate.issuer));
-    const issuerCerts = trustCerts.filter((certificate) => !certificate.subject.isEqual(certificate.issuer));
+    const [anchorResponse, issuerResponse] = await Promise.all([
+      fetch("./trust-anchors.pem", { cache: "no-cache" }),
+      fetch("./trust-bundle.pem", { cache: "no-cache" }),
+    ]);
+    if (!anchorResponse.ok || !issuerResponse.ok) {
+      throw new Error("Güvenilir sertifika deposu yüklenemedi.");
+    }
+    const trustAnchors = readPemCertificates(await anchorResponse.text());
+    const issuerCerts = readPemCertificates(await issuerResponse.text());
     if (!trustAnchors.length) throw new Error("Güvenilir kök sertifikalar yüklenemedi.");
     const outcomes = [];
 
