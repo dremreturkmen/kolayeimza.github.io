@@ -71,6 +71,7 @@ export async function createReport(report) {
   y -= 6;
   line(`PDF imzası ve imzalı veri: ${report.integrity ? "Doğrulandı" : "Doğrulanamadı"}`);
   line(`Sertifika güven zinciri: ${report.chain ? "Doğrulandı" : "Doğrulanamadı"}`);
+  line("Sertifika iptal durumu: Kontrol edilmedi.");
   for (const signature of report.signatures) {
     y -= 8;
     line(`İmza ${signature.index}`, 12, blue);
@@ -82,13 +83,13 @@ export async function createReport(report) {
       }
     }
   }
-  y -= 10;
-  line("Bu rapor teknik bir kontroldür; sertifika iptali veya hukuki geçerlilik garantisi vermez.", 9);
   if (y < 175) newPage();
   y -= 100;
   page.drawImage(qr, { x: 50, y, width: 90, height: 90 });
   page.drawText("Doğrulama sayfası", { x: 150, y: y + 48, size: 10, font, color: blue });
   page.drawText(VERIFY_URL, { x: 150, y: y + 28, size: 9, font, color: blue });
+  y -= 20;
+  line("5070 sayılı Elektronik İmza Kanunu’nun 4. ve 5. maddeleri uyarınca; nitelikli elektronik sertifikaya dayanan ve kanuni şartları sağlayan güvenli elektronik imza, kanunlardaki istisnalar dışında elle atılan imza ile aynı hukuki geçerliliğe sahiptir.", 9);
   return document.save();
 }
 
